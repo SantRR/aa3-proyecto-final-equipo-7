@@ -127,13 +127,29 @@
 
 <section class="s">
   <h2>Módulo del Tercer Parcial: Optuna sobre el detector</h2>
-  «OPT:diapositiva»
+  <div class="dos">
+    <div style="flex:1.25">
+      <img class="ajusta" src="../reporte/figuras/optuna_intentos.png">
+      <p class="nota" style="margin-top:6px">Continúa el ajuste desde el detector del Avance 2 · 10 intentos × 10 épocas · TPE + poda por mediana (5 podados) · 2.8 h · objetivo: mAP@0.5:0.95 en validación · busca <code>lr0</code>, <code>cls</code>, <code>imgsz</code>, <code>mosaic</code>, <code>scale</code></p>
+      <img class="ajusta" style="margin-top:10px" src="../reporte/figuras/optuna_por_clase.png">
+    </div>
+    <div style="flex:1">
+      <p><b>Intento 0 = control:</b> los hiperparámetros del Avance 2. Separa el efecto de la búsqueda del de entrenar más.</p>
+      <table>
+        <tr><th>Prueba (82 img.)</th><th class="n">mAP 0.5:0.95</th><th class="n">R NO-Hardhat</th></tr>
+        <tr><td>Avance 2</td><td class="n">0.524</td><td class="n">0.610</td></tr>
+        <tr><td>Control +10 épocas</td><td class="n" style="color:var(--rojo)">0.510</td><td class="n" style="color:var(--rojo)">0.585</td></tr>
+        <tr class="yo"><td>Optuna (intento 4)</td><td class="n">0.525</td><td class="n">0.634</td></tr>
+      </table>
+      <p style="margin-top:12px"><b>Empate.</b> Optuna evitó el deterioro (tasa 10× menor, poco mosaico), pero no superó al Avance 2: +1 persona sin casco detectada de 41. El detector ya estaba en su techo con estos datos.</p>
+    </div>
+  </div>
   <div class="marca">Equipo 7</div><div class="num">7</div>
 </section>
 
 <section class="s">
   <h2>Demostración<small>Gradio: <code>python demo/demo_epp.py</code> · foto → detecciones, JSON, aviso y su origen</small></h2>
-  <div style="flex:1;min-height:0"><img class="ajusta" src="../demo/captura_demo.png"></div>
+  <div style="flex:1;min-height:0"><img class="ajusta" src="../demo/captura_demo_horizontal.png"></div>
   <div class="marca">Equipo 7</div><div class="num">8</div>
 </section>
 
@@ -143,11 +159,11 @@
     <div>
       <table>
         <tr><th>Métrica</th><th class="n">Avance 1</th><th class="n">Avance 2</th><th class="n">Optuna</th></tr>
-        <tr><td>Precisión</td><td class="n">0.874</td><td class="n">0.903</td><td class="n">«OPT:p»</td></tr>
-        <tr><td>Recall</td><td class="n">0.717</td><td class="n">0.754</td><td class="n">«OPT:r»</td></tr>
-        <tr><td>mAP@0.5</td><td class="n">0.767</td><td class="n">0.820</td><td class="n">«OPT:m50»</td></tr>
-        <tr><td>mAP@0.5:0.95</td><td class="n">0.454</td><td class="n">0.524</td><td class="n">«OPT:m»</td></tr>
-        <tr><td>Recall NO-Hardhat</td><td class="n">0.594</td><td class="n">0.610</td><td class="n">«OPT:rnh»</td></tr>
+        <tr><td>Precisión</td><td class="n">0.874</td><td class="n">0.903</td><td class="n">0.907</td></tr>
+        <tr><td>Recall</td><td class="n">0.717</td><td class="n">0.754</td><td class="n">0.767</td></tr>
+        <tr><td>mAP@0.5</td><td class="n">0.767</td><td class="n">0.820</td><td class="n">0.819</td></tr>
+        <tr><td>mAP@0.5:0.95</td><td class="n">0.454</td><td class="n">0.524</td><td class="n">0.525</td></tr>
+        <tr><td>Recall NO-Hardhat</td><td class="n">0.594</td><td class="n">0.610</td><td class="n">0.634</td></tr>
       </table>
       <p style="margin-top:14px">Precisión ≥ 0.85 en las 10 clases: si reporta una infracción, casi siempre es real.</p>
     </div>
