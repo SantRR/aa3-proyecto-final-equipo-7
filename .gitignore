@@ -1,0 +1,7 @@
+runs/
+runs_optuna_nbconvert.log
+__pycache__/
+.ipynb_checkpoints/
+reporte/reporte.html
+reporte/_sin_paginas.pdf
+*.zip

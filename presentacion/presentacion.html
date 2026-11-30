@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>AA3 Presentación Final Equipo 7</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --azul: #1f4e79; --azul2: #e9f0f7; --verde: #1b8a6b; --rojo: #c8402a; --naranja: #e08a1e; --gris: #5b6570; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; font-family: "Calibri", "Segoe UI", sans-serif; color: #15202b; }
+  .s { width: 1280px; height: 720px; padding: 48px 64px 40px; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; }
+  .s h2 { font-size: 38px; color: var(--azul); margin: 0 0 18px; }
+  .s h2 small { display: block; font-size: 18px; color: var(--gris); font-weight: normal; margin-top: 4px; }
+  .s p, .s li { font-size: 23px; line-height: 1.38; margin: 0 0 10px; }
+  .s ul { margin: 0; padding-left: 28px; }
+  .num { position: absolute; bottom: 16px; right: 28px; font-size: 14px; color: var(--gris); }
+  .marca { position: absolute; bottom: 16px; left: 64px; font-size: 14px; color: var(--gris); }
+  .dos { display: flex; gap: 36px; flex: 1; min-height: 0; }
+  .dos > div { flex: 1; min-width: 0; }
+  .grande { font-size: 64px; font-weight: 800; line-height: 1; }
+  .tarjetas { display: flex; gap: 18px; }
+  .t { flex: 1; background: var(--azul2); border-radius: 14px; padding: 18px; text-align: center; }
+  .t .v { font-size: 46px; font-weight: 800; color: var(--verde); line-height: 1.05; }
+  .t .v.malo { color: var(--rojo); }
+  .t .q { font-size: 18px; margin-top: 6px; line-height: 1.25; }
+  table { border-collapse: collapse; font-size: 19px; width: 100%; }
+  th, td { border-bottom: 1px solid #cfd8e1; padding: 6px 10px; text-align: left; }
+  th { background: var(--azul2); }
+  td.n, th.n { text-align: right; }
+  tr.yo td { font-weight: bold; background: #fff8e6; }
+  img.ajusta { max-width: 100%; max-height: 100%; object-fit: contain; display: block; margin: 0 auto; }
+  .portada { background: var(--azul); color: #fff; justify-content: center; }
+  .portada h1 { font-size: 50px; margin: 0 0 14px; line-height: 1.15; }
+  .portada p { font-size: 24px; opacity: 0.92; }
+  .portada .num, .portada .marca { color: #cfe0ef; }
+  .nota { font-size: 16px !important; color: var(--gris); }
+  .flujo { display: flex; align-items: center; gap: 10px; margin: 8px 0 18px; }
+  .paso { flex: 1; border: 2.5px solid var(--azul); border-radius: 12px; padding: 12px 8px; text-align: center; font-size: 19px; }
+  .paso b { display: block; font-size: 21px; }
+  .fl { font-size: 30px; color: var(--azul); }
+  .chip { display: inline-block; border-radius: 8px; color: #fff; padding: 4px 12px; font-size: 18px; font-weight: bold; margin-right: 6px; }
+  .cita { border-left: 6px solid var(--rojo); background: #fbf1ef; padding: 12px 16px; font-size: 21px; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<section class="s portada">
+  <p style="font-size:20px;letter-spacing:.05em">IN1042 · APRENDIZAJE AUTOMÁTICO III · PROYECTO FINAL</p>
+  <h1>Detección automática de equipo de protección personal en obras de construcción</h1>
+  <p>Un supervisor automático: foto de la obra → riesgo → aviso en español</p>
+  <p style="margin-top:40px"><b>Equipo 7</b> · Edgar Ivan Galvez Ortega · Santiago Romo Rubio</p>
+  <p style="font-size:19px">Dr. Arturo Navarro Saucedo · Universidad Iberoamericana · 1 de diciembre de 2026</p>
+  <div class="num">1</div>
+</section>
+
+<section class="s">
+  <h2>El problema y a quién le afecta</h2>
+  <div class="dos">
+    <div>
+      <p><span class="grande" style="color:var(--rojo)">140</span> muertes y <b>44,474</b> riesgos de trabajo en la construcción en México en 2024 <span class="nota">(IMSS, en Zavala, 2026)</span></p>
+      <p>La OIT estima <b>60,000</b> accidentes mortales al año en obras en el mundo: <b>1 de cada 6</b>.</p>
+      <p>La <b>NOM-031-STPS-2011</b> obliga a supervisar que cada trabajador porte su EPP; multas de 250 a 5,000 UMA (LFT, art. 994).</p>
+    </div>
+    <div>
+      <p><b>Hoy:</b> la supervisión es manual e intermitente. Un supervisor vigila a decenas de personas en un área amplia.</p>
+      <p><b>A quién afecta:</b></p>
+      <ul>
+        <li>Trabajadores de obra (88 % de los accidentes, hombres)</li>
+        <li>Supervisores de seguridad</li>
+        <li>Constructoras: paros, incapacidades, responsabilidad legal</li>
+      </ul>
+    </div>
+  </div>
+  <div class="marca">Equipo 7</div><div class="num">2</div>
+</section>
+
+<section class="s">
+  <h2>Qué existe en la literatura<small>Todos verifican EPP con detectores de una etapa; ninguno va más allá de las cajas</small></h2>
+  <table>
+    <tr><th>Trabajo</th><th>Datos</th><th>Método</th><th class="n">Resultado</th></tr>
+    <tr><td>Fang et al. (2018)</td><td>100,000+ cuadros, 25 obras</td><td>Faster R-CNN, sin casco</td><td class="n">P ≈ 95.7 %, R ≈ 94.9 %</td></tr>
+    <tr><td>Wu et al. (2019)</td><td>3,174 imágenes</td><td>SSD + atención</td><td class="n">mAP 83.89 %</td></tr>
+    <tr><td>Nath et al. (2020)</td><td>Pictor-v3</td><td>YOLOv3, casco y chaleco</td><td class="n">mAP 72.3 %</td></tr>
+    <tr><td>Wang et al. (2021)</td><td>CHV, 1,330 imágenes</td><td>8 detectores YOLO</td><td class="n">mAP 86.55 %</td></tr>
+    <tr><td>Ferdous y Ahsan (2022)</td><td>CHVG, 1,699 imágenes</td><td>YOLOX</td><td class="n">mAP 89.84 %</td></tr>
+    <tr class="yo"><td>Este trabajo</td><td>2,801 imágenes, 10 clases</td><td>YOLOv8s + reglas + LoRA + Optuna</td><td class="n">mAP@0.5 0.820</td></tr>
+  </table>
+  <p style="margin-top:16px"><b>En qué nos parecemos:</b> detector YOLO ajustado. <b>En qué diferimos:</b> detectamos también la <i>ausencia</i> de EPP y el contexto (maquinaria), y convertimos las cajas en un <b>nivel de riesgo auditable</b> y un <b>aviso en español verificado</b>, todo local.</p>
+  <div class="marca">Equipo 7</div><div class="num">3</div>
+</section>
+
+<section class="s">
+  <h2>La solución: arquitectura</h2>
+  <div style="flex:1;min-height:0"><img class="ajusta" src="../reporte/figuras/avance2_p4_0.png"></div>
+  <p class="nota" style="margin-top:8px">Módulo 3 (Tercer Parcial): Optuna ajusta los hiperparámetros del detector del Módulo 1.</p>
+  <div class="marca">Equipo 7</div><div class="num">4</div>
+</section>
+
+<section class="s">
+  <h2>Del detector a la decisión: reglas explícitas</h2>
+  <p><span class="chip" style="background:var(--rojo)">ALTO</span> sin casco <b>y</b> maquinaria o vehículos en la imagen</p>
+  <p><span class="chip" style="background:var(--naranja)">MEDIO</span> al menos una persona sin casco o sin chaleco</p>
+  <p><span class="chip" style="background:#6b7785">REVISAR</span> sin infracciones, pero con casco o chaleco <b>sin verificar</b></p>
+  <p><span class="chip" style="background:var(--verde)">BAJO</span> casco y chaleco de todos verificados</p>
+  <p style="margin-top:14px">El nivel lo deciden <b>reglas</b>, no el modelo de lenguaje: un supervisor puede leerlas y auditarlas.</p>
+  <div class="cita">{"personas": 2, "sin_casco": 2, "sin_chaleco": 2, "maquinaria": 2, "nivel_riesgo": "ALTO"}<br>→ «Se detectaron 2 trabajadores con 4 riesgos: 2 sin casco y 2 sin chaleco, con maquinaria o vehículos en la imagen. Es posible una multa de gravedad alta.»</div>
+  <div class="marca">Equipo 7</div><div class="num">5</div>
+</section>
+
+<section class="s">
+  <h2>Datos y modelos</h2>
+  <div class="dos">
+    <div>
+      <p><b>Construction Site Safety</b> (Sanyal, 2023; Roboflow, CC BY 4.0)</p>
+      <ul>
+        <li>2,801 imágenes, 38,352 cajas, 10 clases</li>
+        <li>2,605 entrenamiento · 114 validación · <b>82 prueba</b></li>
+        <li>Clases NO-: ausencia de casco, chaleco, cubrebocas</li>
+      </ul>
+      <p style="margin-top:12px"><b>Detector:</b> YOLOv8s (11.1 M parámetros), fine-tuning desde COCO, 100 épocas, 640 px.</p>
+      <p><b>Lenguaje:</b> Qwen2.5-0.5B + LoRA r = 8 (0.22 % de los parámetros), 800 pares sintéticos.</p>
+    </div>
+    <div><img class="ajusta" src="../reporte/figuras/nb/c06_0.png"></div>
+  </div>
+  <div class="marca">Equipo 7</div><div class="num">6</div>
+</section>
+
+<section class="s">
+  <h2>Módulo del Tercer Parcial: Optuna sobre el detector</h2>
+  «OPT:diapositiva»
+  <div class="marca">Equipo 7</div><div class="num">7</div>
+</section>
+
+<section class="s">
+  <h2>Demostración<small>Gradio: <code>python demo/demo_epp.py</code> · foto → detecciones, JSON, aviso y su origen</small></h2>
+  <div style="flex:1;min-height:0"><img class="ajusta" src="../demo/captura_demo.png"></div>
+  <div class="marca">Equipo 7</div><div class="num">8</div>
+</section>
+
+<section class="s">
+  <h2>Resultados: detector<small>82 imágenes de prueba, usadas una sola vez</small></h2>
+  <div class="dos">
+    <div>
+      <table>
+        <tr><th>Métrica</th><th class="n">Avance 1</th><th class="n">Avance 2</th><th class="n">Optuna</th></tr>
+        <tr><td>Precisión</td><td class="n">0.874</td><td class="n">0.903</td><td class="n">«OPT:p»</td></tr>
+        <tr><td>Recall</td><td class="n">0.717</td><td class="n">0.754</td><td class="n">«OPT:r»</td></tr>
+        <tr><td>mAP@0.5</td><td class="n">0.767</td><td class="n">0.820</td><td class="n">«OPT:m50»</td></tr>
+        <tr><td>mAP@0.5:0.95</td><td class="n">0.454</td><td class="n">0.524</td><td class="n">«OPT:m»</td></tr>
+        <tr><td>Recall NO-Hardhat</td><td class="n">0.594</td><td class="n">0.610</td><td class="n">«OPT:rnh»</td></tr>
+      </table>
+      <p style="margin-top:14px">Precisión ≥ 0.85 en las 10 clases: si reporta una infracción, casi siempre es real.</p>
+    </div>
+    <div><img class="ajusta" src="../reporte/figuras/nb/c43_0_sin_titulo.png"><p class="nota" style="text-align:center">ALTO · MEDIO · REVISAR · BAJO</p></div>
+  </div>
+  <div class="marca">Equipo 7</div><div class="num">9</div>
+</section>
+
+<section class="s">
+  <h2>Resultados: aviso en lenguaje natural<small>Mismo modelo, mismo prompt; lo único que cambia es el adaptador LoRA</small></h2>
+  <div class="tarjetas" style="margin-bottom:18px">
+    <div class="t"><div class="v malo">0-7 %</div><div class="q">avisos fieles solo con prompt</div></div>
+    <div class="t"><div class="v">98 %</div><div class="q">fieles con LoRA (82 JSON reales)</div></div>
+    <div class="t"><div class="v">80 %</div><div class="q">fieles con LoRA (30 casos difíciles)</div></div>
+    <div class="t"><div class="v">100 %</div><div class="q">entregados correctos gracias al validador</div></div>
+  </div>
+  <div style="flex:1;min-height:0"><img class="ajusta" src="../reporte/figuras/nb/c34_0_sin_titulo.png"></div>
+  <div class="marca">Equipo 7</div><div class="num">10</div>
+</section>
+
+<section class="s">
+  <h2>Sistema completo y análisis de errores</h2>
+  <div class="dos">
+    <div>
+      <p>Nivel de riesgo igual al de las etiquetas en <b>73 de 82</b> imágenes; ninguna BAJO contradice sus etiquetas. <b>2.5 s</b> por imagen.</p>
+      <p><b>Errores principales:</b></p>
+      <ul>
+        <li><b>4 de cada 10</b> personas sin casco no se detectan (recall 0.61): una cabeza descubierta lejana ocupa pocos píxeles.</li>
+        <li>Duplicados: 191 personas detectadas contra 174 anotadas.</li>
+        <li>LoRA niega riesgos cuando no hay personas detectadas (6 de 6 casos; solo 8 de 800 pares de entrenamiento así).</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Etiquetas \ Sistema</th><th class="n">BAJO</th><th class="n">REV.</th><th class="n">MEDIO</th><th class="n">ALTO</th></tr>
+        <tr><td>BAJO</td><td class="n"><b>28</b></td><td class="n">3</td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>REVISAR</td><td class="n">0</td><td class="n"><b>10</b></td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>MEDIO</td><td class="n">0</td><td class="n">1</td><td class="n"><b>33</b></td><td class="n">1</td></tr>
+        <tr><td>ALTO</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n"><b>2</b></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="marca">Equipo 7</div><div class="num">11</div>
+</section>
+
+<section class="s">
+  <h2>Limitaciones, ética y siguiente paso</h2>
+  <div class="dos">
+    <div>
+      <p><b>Limitaciones</b></p>
+      <ul>
+        <li>Recall de 0.61 en sin casco: un aviso BAJO <b>no</b> prueba cumplimiento.</li>
+        <li>Datos no mexicanos; prueba pequeña (82 imágenes).</li>
+        <li>Cuenta por imagen, no por trabajador.</li>
+      </ul>
+      <p style="margin-top:12px"><b>Ética</b></p>
+      <ul>
+        <li>Alerta para revisión humana, <b>no un dictamen</b>: ninguna sanción solo por el sistema.</li>
+        <li>Sin reconocimiento facial; todo corre local (LFPDPPP).</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Siguiente paso</b></p>
+      <ul>
+        <li>Más imágenes de personas sin casco, de obras mexicanas y cámaras lejanas.</li>
+        <li>Asociar casco y chaleco con cada trabajador.</li>
+        <li>Exportar a ONNX y cuantizar para correr en una cámara o un teléfono.</li>
+        <li>Piloto con supervisores reales.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="marca">Equipo 7</div><div class="num">12</div>
+</section>
+
+<section class="s portada">
+  <h1>Gracias · Preguntas</h1>
+  <p>Repositorio: github.com/SantRR/aa3-proyecto-final-equipo-7</p>
+  <p style="margin-top:30px">Equipo 7 · Edgar Ivan Galvez Ortega · Santiago Romo Rubio</p>
+  <div class="num">13</div>
+</section>
+
+</body>
+</html>

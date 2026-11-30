@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Infografía EPP · Equipo 7</title>
+<style>
+  :root { --azul: #1f4e79; --verde: #1b8a6b; --rojo: #c8402a; --amarillo: #f2b705; --gris: #5b6570; --fondo: #f4f7fa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { width: 816px; height: 1056px; padding: 26px 34px; font-family: "Calibri", "Segoe UI", sans-serif; color: #15202b; display: flex; flex-direction: column; gap: 11px; }
+  .cabeza { background: var(--azul); color: #fff; border-radius: 14px; padding: 13px 20px; display: flex; align-items: center; gap: 18px; }
+  .cabeza .casco { font-size: 52px; line-height: 1; }
+  .cabeza h1 { margin: 0; font-size: 27px; line-height: 1.15; }
+  .cabeza p { margin: 4px 0 0; font-size: 14px; opacity: 0.9; }
+  .fila { display: flex; gap: 14px; }
+  .caja { background: var(--fondo); border-radius: 12px; padding: 10px 15px; flex: 1; }
+  .caja h2 { margin: 0 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--azul); }
+  .caja p, .caja li { margin: 0; font-size: 13.5px; line-height: 1.3; }
+  .caja ul { margin: 0; padding-left: 18px; }
+  .grande { font-size: 30px; font-weight: 800; color: var(--rojo); line-height: 1; }
+  .flujo { display: flex; align-items: stretch; gap: 0; }
+  .paso { flex: 1; background: #fff; border: 2px solid var(--azul); border-radius: 10px; padding: 9px 8px; text-align: center; }
+  .paso .ic { font-size: 26px; }
+  .paso b { display: block; font-size: 14px; margin-top: 2px; }
+  .paso span { display: block; font-size: 11.5px; line-height: 1.25; color: var(--gris); }
+  .flecha { align-self: center; font-size: 24px; color: var(--azul); padding: 0 5px; }
+  .ejemplo { margin-top: 10px; background: #fff; border-left: 5px solid var(--rojo); border-radius: 6px; padding: 8px 12px; font-size: 13.5px; }
+  .niveles { display: flex; gap: 6px; margin-top: 8px; }
+  .nivel { flex: 1; border-radius: 6px; color: #fff; text-align: center; padding: 5px 2px; font-size: 12px; font-weight: 700; }
+  .resultados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .res { background: #fff; border-radius: 10px; border: 1.5px solid #d5dde5; padding: 7px 8px; text-align: center; }
+  .res .num { font-size: 28px; font-weight: 800; color: var(--verde); line-height: 1.05; }
+  .res .num.malo { color: var(--rojo); }
+  .res .que { font-size: 12.5px; color: #26323d; margin-top: 4px; line-height: 1.25; }
+  .pie { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; color: var(--gris); border-top: 2px solid var(--azul); padding-top: 9px; }
+  .pie b { color: #15202b; }
+</style>
+</head>
+<body>
+  <div class="cabeza">
+    <div class="casco">⛑️</div>
+    <div>
+      <h1>¿Trae casco y chaleco? Un supervisor automático para la obra</h1>
+      <p>Detección de equipo de protección personal (EPP) con visión artificial y un aviso en español para el supervisor</p>
+    </div>
+  </div>
+
+  <div class="fila">
+    <div class="caja">
+      <h2>El problema</h2>
+      <p><span class="grande">140</span> muertes y <b>44,474</b> riesgos de trabajo en la construcción en México en 2024 (IMSS). La NOM-031-STPS obliga a supervisar que cada trabajador porte su EPP, pero hoy la revisión es <b>manual e intermitente</b>: un trabajador sin casco junto a una excavadora puede pasar inadvertido.</p>
+    </div>
+    <div class="caja">
+      <h2>La solución</h2>
+      <p>Un sistema que revisa una foto de la obra, cuenta quién trae y quién no trae casco y chaleco, asigna un <b>nivel de riesgo con reglas claras</b> y escribe un aviso breve y verificado para el supervisor. Corre en una computadora local, sin mandar fotos a la nube.</p>
+    </div>
+  </div>
+
+  <div class="caja">
+    <h2>Cómo funciona</h2>
+    <div class="flujo">
+      <div class="paso"><div class="ic">📷</div><b>Foto</b><span>de la obra o de una cámara</span></div>
+      <div class="flecha">➜</div>
+      <div class="paso"><div class="ic">🔍</div><b>Detector YOLOv8s</b><span>10 clases: personas, casco, chaleco, su ausencia, maquinaria…</span></div>
+      <div class="flecha">➜</div>
+      <div class="paso"><div class="ic">📋</div><b>Reglas</b><span>conteos y nivel de riesgo</span></div>
+      <div class="flecha">➜</div>
+      <div class="paso"><div class="ic">✍️</div><b>Qwen + LoRA</b><span>redacta el aviso</span></div>
+      <div class="flecha">➜</div>
+      <div class="paso"><div class="ic">✅</div><b>Validador</b><span>solo pasa un aviso correcto; si no, plantilla</span></div>
+    </div>
+    <div class="niveles">
+      <div class="nivel" style="background:#c8402a">ALTO · sin casco + maquinaria</div>
+      <div class="nivel" style="background:#e08a1e">MEDIO · sin casco o chaleco</div>
+      <div class="nivel" style="background:#6b7785">REVISAR · EPP sin verificar</div>
+      <div class="nivel" style="background:#1b8a6b">BAJO · todo verificado</div>
+    </div>
+    <div class="ejemplo">«Se detectaron 2 trabajadores con 4 riesgos: 2 sin casco y 2 sin chaleco, con maquinaria o vehículos en la imagen. Es posible una multa de gravedad alta.»</div>
+  </div>
+
+  <div class="caja">
+    <h2>Resultados clave (82 fotos de prueba que el sistema nunca vio)</h2>
+    <div class="resultados">
+      <div class="res"><div class="num">0.82</div><div class="que">mAP@0.5 del detector (rango de la literatura: 0.72 a 0.90)</div></div>
+      <div class="res"><div class="num">90 %</div><div class="que">de las infracciones que reporta son reales (precisión)</div></div>
+      <div class="res"><div class="num">98 %</div><div class="que">de avisos fieles a lo detectado con LoRA, contra 0-7 % sin ajuste</div></div>
+      <div class="res"><div class="num malo">61 %</div><div class="que">de las personas sin casco se detectan: por eso es una alerta, no un dictamen</div></div>
+    </div>
+    <p style="font-size:12.5px;color:#5b6570;margin-top:8px">«OPT:infografia»</p>
+  </div>
+
+  <div class="fila">
+    <div class="caja">
+      <h2>¿A quién le sirve?</h2>
+      <ul>
+        <li><b>Supervisores de seguridad</b>: priorizan qué zona revisar primero.</li>
+        <li><b>Constructoras</b>: dan seguimiento al uso de EPP y reducen accidentes.</li>
+        <li><b>Trabajadores</b>: más protección, sin reconocimiento facial.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h2>Ojo</h2>
+      <ul>
+        <li>Es una ayuda para la revisión humana: ninguna sanción debe depender solo del sistema.</li>
+        <li>Siguiente paso: más fotos de personas sin casco y de obras mexicanas.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pie">
+    <div><b>Equipo 7:</b> Edgar Ivan Galvez Ortega · Santiago Romo Rubio<br>IN1042 Aprendizaje Automático III · Universidad Iberoamericana · Otoño 2026</div>
+    <div style="text-align:right">github.com/SantRR/aa3-proyecto-final-equipo-7</div>
+  </div>
+</body>
+</html>

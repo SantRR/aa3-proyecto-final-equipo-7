@@ -1,0 +1,45 @@
+@page { size: Letter; margin: 2.2cm 2.3cm 2.4cm 2.3cm; }
+:root { --acento: #1f4e79; --gris: #555; }
+html { font-family: "Calibri", "Carlito", "Segoe UI", sans-serif; font-size: 11pt; line-height: 1.42; color: #111; background: #fff; }
+body { margin: 0; max-width: none; padding: 0; }
+header#title-block-header { display: none; }
+p { margin: 0 0 0.55em 0; text-align: justify; hyphens: auto; }
+h1 { font-size: 16pt; color: var(--acento); margin: 1.1em 0 0.45em; break-after: avoid; border-bottom: 1.5px solid var(--acento); padding-bottom: 2px; }
+h2 { font-size: 12.5pt; color: var(--acento); margin: 0.9em 0 0.35em; break-after: avoid; }
+h3 { font-size: 11pt; margin: 0.7em 0 0.3em; break-after: avoid; }
+h1:not(.unnumbered) { break-before: page; }
+h1.no-salto { break-before: auto; }
+ul, ol { margin: 0 0 0.6em 0; padding-left: 1.4em; }
+li { margin-bottom: 0.2em; }
+code { font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #f4f6f8; border: 1px solid #dde3ea; padding: 6px 9px; font-size: 8.6pt; white-space: pre-wrap; break-inside: avoid; }
+a { color: var(--acento); text-decoration: none; word-break: break-all; }
+table { border-collapse: collapse; margin: 0.6em auto 0.2em; font-size: 9.4pt; break-inside: avoid; }
+th, td { border-top: 1px solid #c8d0d8; border-bottom: 1px solid #c8d0d8; padding: 3px 7px; vertical-align: top; }
+th { background: #e9eff5; text-align: left; }
+.tabla-ancha table { font-size: 8.4pt; width: 100% !important; table-layout: auto; }
+.tabla-ancha colgroup { display: none; }
+caption, p.caption, table caption { caption-side: top; font-size: 9.4pt; font-weight: bold; color: #222; text-align: left; padding-bottom: 3px; }
+figure { margin: 0.8em 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 9.4pt; color: #222; margin-top: 4px; font-weight: bold; }
+.math.display { display: block; text-align: center; margin: 0.5em 0; }
+/* portada */
+.portada { height: 23cm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
+.portada .materia { color: var(--acento); font-weight: bold; letter-spacing: 0.04em; text-align: center; }
+.portada .titulo { font-size: 24pt; border: none; color: #111; margin: 0.6em 0 0.3em; line-height: 1.2; break-before: auto; }
+.portada .subtitulo { font-size: 14pt; color: var(--gris); text-align: center; margin-bottom: 2.2em; }
+.portada .equipo p { text-align: center; font-size: 13pt; margin: 0.15em; }
+.portada .datos { text-align: center; color: var(--gris); margin-top: 2em; }
+.resumen { break-after: page; }
+.resumen h2, .indice h2 { font-size: 16pt; }
+.indice { break-after: page; }
+.indice ul { list-style: none; padding-left: 0; }
+.indice ul ul { padding-left: 1.4em; }
+.indice li { display: flex; flex-wrap: wrap; margin: 0.12em 0; }
+.indice li > a { flex: 1; color: #111; }
+.indice li > .pag { margin-left: 0.5em; }
+.indice li > ul { flex-basis: 100%; }
+.referencias p { padding-left: 2em; text-indent: -2em; text-align: left; margin-bottom: 0.45em; font-size: 10pt; }
+.anexo { break-before: page; }
+.nota { font-size: 9pt; color: var(--gris); }
