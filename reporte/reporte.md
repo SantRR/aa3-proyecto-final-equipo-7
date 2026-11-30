@@ -20,7 +20,7 @@ lang: es
 
 ## Resumen {.unnumbered .unlisted}
 
-La verificación del uso de casco y chaleco en las obras de construcción suele ser manual e intermitente, en un sector que en México registró 44,474 riesgos de trabajo y 140 defunciones en 2024. Este trabajo presenta un sistema que, a partir de una fotografía de la obra, detecta al personal y su equipo de protección personal (EPP), asigna un nivel de riesgo mediante reglas explícitas y redacta un aviso breve en español para el supervisor de seguridad. El sistema tiene tres módulos: (1) un detector YOLOv8s ajustado por *fine-tuning* sobre 2,801 imágenes y diez clases, (2) un adaptador LoRA sobre Qwen2.5-0.5B-Instruct que convierte el resultado del detector en el aviso, con un validador que solo entrega redacciones correctas, y (3) una búsqueda de hiperparámetros con Optuna para continuar el ajuste del detector, comparada contra un control que solo agrega épocas. En las 82 imágenes de prueba, que se usaron una sola vez, el detector del Avance 2 alcanzó un mAP@0.5 de 0.820 y un mAP@0.5:0.95 de 0.524, contra 0.723 de mAP reportado por Nath et al. (2020) en otro conjunto de datos; «OPT:resumen». El adaptador produjo avisos completamente fieles al resultado del detector en el 98 % de las imágenes reales de prueba y en el 80 % de 30 casos difíciles, contra un máximo de 7 % del mismo modelo solo con instrucciones. La principal limitación es el recall de la clase «sin casco» (0.61), por lo que el aviso es una alerta para revisión humana y no un dictamen. Se incluye una aplicación de demostración en Gradio.
+La verificación del uso de casco y chaleco en las obras de construcción suele ser manual e intermitente, en un sector que en México registró 44,474 riesgos de trabajo y 140 defunciones en 2024. Este trabajo presenta un sistema que, a partir de una fotografía de la obra, detecta al personal y su equipo de protección personal (EPP), asigna un nivel de riesgo mediante reglas explícitas y redacta un aviso breve en español para el supervisor de seguridad. El sistema tiene tres módulos: (1) un detector YOLOv8s ajustado por *fine-tuning* sobre 2,801 imágenes y diez clases, (2) un adaptador LoRA sobre Qwen2.5-0.5B-Instruct que convierte el resultado del detector en el aviso, con un validador que solo entrega redacciones correctas, y (3) una búsqueda de hiperparámetros con Optuna para continuar el ajuste del detector, comparada contra un control que solo agrega épocas. En las 82 imágenes de prueba, que se usaron una sola vez, el detector del Avance 2 alcanzó un mAP@0.5 de 0.820 y un mAP@0.5:0.95 de 0.524, contra 0.723 de mAP reportado por Nath et al. (2020) en otro conjunto de datos; la búsqueda con Optuna empató con ese detector (0.5245), mientras que el control que solo agregaba 10 épocas empeoró a 0.510. El adaptador produjo avisos completamente fieles al resultado del detector en el 98 % de las imágenes reales de prueba y en el 80 % de 30 casos difíciles, contra un máximo de 7 % del mismo modelo solo con instrucciones. La principal limitación es el recall de la clase «sin casco» (0.61), por lo que el aviso es una alerta para revisión humana y no un dictamen. Se incluye una aplicación de demostración en Gradio.
 
 **Palabras clave:** equipo de protección personal, detección de objetos, YOLOv8, LoRA, optimización de hiperparámetros.
 
@@ -87,7 +87,7 @@ La verificación automática del EPP con visión por computadora es un problema 
 | Nath et al. (2020) | Casco y chaleco; Pictor-v3 (crowdsourcing y web) | Tres enfoques con YOLOv3 | mAP 72.3 % (mejor enfoque) | Mismo EPP y familia de detector; aquí se detectan diez clases y se agrega contexto, reglas y aviso en lenguaje natural |
 | Wang et al. (2021) | Cascos de cuatro colores, persona y chaleco; CHV, 1,330 imágenes | Ocho detectores YOLO v3-v5 | mAP 86.55 % (YOLOv5x); 52 FPS (YOLOv5s) | Comparación de detectores YOLO similar; aquí se ajusta uno solo y se optimizan sus hiperparámetros con Optuna |
 | Ferdous y Ahsan (2022) | Cascos, chaleco, lentes, persona y cabeza; CHVG, 1,699 imágenes | YOLOX (sin anclas) | mAP 89.84 % (YOLOX-m) | Más clases de EPP; no detecta la ausencia de EPP ni la maquinaria, y no genera alertas |
-| **Este trabajo** | Casco, chaleco, cubrebocas, sus ausencias, conos, maquinaria y vehículos; 2,801 imágenes (Sanyal, 2023) | YOLOv8s + reglas + Qwen2.5-0.5B con LoRA + validador; Optuna | mAP@0.5 = 0.820 en prueba (Avance 2); «OPT:tabla» | — |
+| **Este trabajo** | Casco, chaleco, cubrebocas, sus ausencias, conos, maquinaria y vehículos; 2,801 imágenes (Sanyal, 2023) | YOLOv8s + reglas + Qwen2.5-0.5B con LoRA + validador; Optuna | mAP@0.5 = 0.820 en prueba (Avance 2); Optuna: 0.819 (empate) | — |
 
 : Tabla 1. Comparación con los trabajos relacionados.
 
@@ -246,12 +246,12 @@ Como continuar el ajuste también agrega épocas, el **intento 0** se fijó con 
 | Rango de escala `scale` | 0.2 a 0.7 |
 | Fijos | 10 épocas, AdamW, sin calentamiento, mosaico apagado en las 3 últimas, lote de 8 (6 a 768 px), semilla 42 |
 | Muestreador y poda | TPE (semilla 42) y `MedianPruner` (desde el intento 3 y la época 4) |
-| Intentos | «OPT:n_intentos» |
+| Intentos | 10: 5 completos y 5 podados (2.8 h de GPU en total) |
 | Regla de elección | El intento completo con el mayor mAP@0.5:0.95 en validación |
 
 : Tabla 6. Diseño de la búsqueda con Optuna.
 
-Se quitó el calentamiento de la tasa de aprendizaje porque, en una primera corrida, con una época de calentamiento (Ultralytics arranca el sesgo con una tasa de 0.1), el control cayó de 0.583 a 0.49 de mAP@0.5:0.95 en validación en la primera época: el calentamiento está pensado para pesos recién inicializados y desarma un modelo que ya convergió. Esa corrida se descartó y la búsqueda se reinició desde cero.
+Una primera corrida con una época de calentamiento (Ultralytics arranca el sesgo con una tasa de 0.1) llevó al control de 0.583 a 0.49 de mAP@0.5:0.95 en validación en la primera época. Se supuso que la causa era el calentamiento, se quitó y la búsqueda se reinició desde cero. La suposición resultó equivocada: sin calentamiento, el control volvió a caer a 0.485 (Figura 6). La causa más probable es la combinación de una tasa alta (0.000714, la que eligió Ultralytics para entrenar desde COCO) con el mosaico encendido, que el Avance 2 había apagado en sus últimas 10 épocas; los intentos con tasa menor de 1e-4 y poco mosaico no cayeron. Se conservó la búsqueda sin calentamiento, porque la condición es igual para todos los intentos.
 
 ## Entrenamiento
 
@@ -306,11 +306,42 @@ La Tabla 8 desglosa el detector de 100 épocas por clase. La precisión es de al
 
 ## Ajuste con Optuna (Tercer Parcial)
 
-«OPT:resultados»
+La Figura 6 muestra la búsqueda en validación y la Tabla 9 sus intentos completos. El control cayó a 0.485 en la primera época y terminó en 0.565, por debajo del 0.583 con el que empezó. Los tres mejores intentos (1, 4 y 7) comparten una tasa de aprendizaje entre 4e-5 y 7e-5, un mosaico de 0.12 a 0.29 y 640 px: no pierden lo aprendido y terminan entre 0.583 y 0.585. Los intentos de 768 px quedaron por debajo, y el podador detuvo cinco intentos en la época 4 a 6, con lo que la búsqueda costó 2.8 h en lugar de unas 4. Según fANOVA, la escala fue el hiperparámetro más importante (0.58), seguida del tamaño de imagen (0.16) y la tasa (0.13); con 10 intentos esa estimación es poco estable.
+
+![Figura 6. Búsqueda con Optuna en validación. Izquierda: mAP@0.5:0.95 por época de cada intento (gris: podados). Derecha: resultado final de los intentos completos.](figuras/optuna_intentos.png){width=100%}
+
+| Intento | `lr0` | `cls` | `imgsz` | `mosaic` | `scale` | mAP@0.5:0.95 val | mAP@0.5 val | Recall NO-Hardhat val | Minutos |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 (control) | 7.1e-4 | 0.50 | 640 | 1.00 | 0.50 | 0.565 | 0.858 | 0.672 | 23.1 |
+| 1 | 5.6e-5 | 1.92 | 640 | 0.16 | 0.28 | 0.5849 | 0.863 | 0.710 | 19.3 |
+| 2 | 1.3e-5 | 1.77 | 768 | 0.02 | 0.68 | 0.556 | 0.863 | 0.696 | 27.8 |
+| **4 (elegido)** | **7.3e-5** | **0.80** | **640** | **0.29** | **0.38** | **0.5849** | **0.862** | **0.681** | **19.6** |
+| 7 | 4.1e-5 | 0.47 | 640 | 0.12 | 0.45 | 0.583 | 0.858 | 0.670 | 18.9 |
+
+: Tabla 9. Intentos completos de la búsqueda, en validación (114 imágenes). El intento 4 supera al 1 en la cuarta cifra decimal (0.58489 contra 0.58486).
+
+La regla de elección, fijada antes de ver la prueba, eligió el intento 4. La Tabla 10 compara los tres detectores en las 82 imágenes de prueba, usadas una sola vez.
+
+| Métrica | Avance 2 (100 épocas) | Control (+10 épocas) | Optuna (intento 4) |
+|---|---:|---:|---:|
+| Precisión | 0.9032 | **0.9203** | 0.9069 |
+| Recall | 0.7544 | 0.7364 | **0.7674** |
+| mAP@0.5 | **0.8195** | 0.8031 | 0.8186 |
+| mAP@0.5:0.95 | 0.5242 | 0.5103 | **0.5245** |
+| Recall NO-Hardhat | 0.610 | 0.585 | **0.634** |
+| mAP@0.5 NO-Hardhat | 0.613 | 0.615 | **0.632** |
+
+: Tabla 10. Detector del Avance 2, control y elegido por Optuna en las 82 imágenes de prueba.
+
+**Optuna empata con el Avance 2.** El detector elegido iguala el mAP@0.5:0.95 (0.5245 contra 0.5242) y el mAP@0.5 (0.819 contra 0.820), y sube el recall global de 0.754 a 0.767. En NO-Hardhat el recall pasa de 0.610 a 0.634: con 41 personas sin casco en prueba, es **una persona más** detectada. Son diferencias del tamaño del ruido de una prueba de 82 imágenes. Lo que sí es claro es el efecto del control: seguir entrenando con los hiperparámetros originales **empeora** el detector (0.510 de mAP@0.5:0.95, 0.585 de recall en NO-Hardhat); la búsqueda encontró cómo continuar el ajuste sin perder lo aprendido, pero no cómo mejorarlo. La Figura 7 muestra que el cambio por clase es pequeño en todas.
+
+![Figura 7. mAP@0.5 por clase en prueba de los tres detectores.](figuras/optuna_por_clase.png){width=100%}
+
+Como el elegido no es peor en ninguna métrica global por más de 0.001 y detecta una persona sin casco más, la aplicación de demostración usa `detector_optuna.pt`; el resto de los resultados del sistema (Tablas 12 y 13) se obtuvieron con el detector del Avance 2.
 
 ## Módulo de lenguaje
 
-La Tabla 9 compara la línea base y el adaptador con las mismas métricas y los mismos JSON no vistos. Ninguna variante de solo *prompt* es utilizable: agregar un ejemplo ayuda a copiar el formato (trabajadores sube de 68 % a 99 % en la prueba A), pero no a razonar sobre los datos (el detalle baja de 29 % a 22 %). La gravedad es la mayor diferencia: pasa de 30-41 % a 100 % en la prueba A, aunque la regla era explícita en el *prompt*. El adaptador entrena el 0.22 % del modelo y no tarda más que la línea base.
+La Tabla 11 compara la línea base y el adaptador con las mismas métricas y los mismos JSON no vistos. Ninguna variante de solo *prompt* es utilizable: agregar un ejemplo ayuda a copiar el formato (trabajadores sube de 68 % a 99 % en la prueba A), pero no a razonar sobre los datos (el detalle baja de 29 % a 22 %). La gravedad es la mayor diferencia: pasa de 30-41 % a 100 % en la prueba A, aunque la regla era explícita en el *prompt*. El adaptador entrena el 0.22 % del modelo y no tarda más que la línea base.
 
 <div class="tabla-ancha">
 
@@ -323,11 +354,11 @@ La Tabla 9 compara la línea base y el adaptador con las mismas métricas y los 
 | B | Solo *prompt* (reglas + ejemplo) | 83 % | 23 % | 7 % | 50 % | 90 % | 100 % | **0 %** | 0.43 |
 | B | LoRA | 100 % | 80 % | 83 % | 100 % | 97 % | 100 % | **80 %** | 0.36 |
 
-: Tabla 9. Línea base y adaptador LoRA con las mismas métricas sobre datos no vistos (prueba A: 82 JSON reales; prueba B: 30 casos difíciles). Sin núm. inv.: sin números inventados; s/aviso: segundos por aviso en lotes de 16.
+: Tabla 11. Línea base y adaptador LoRA con las mismas métricas sobre datos no vistos (prueba A: 82 JSON reales; prueba B: 30 casos difíciles). Sin núm. inv.: sin números inventados; s/aviso: segundos por aviso en lotes de 16.
 
 </div>
 
-![Figura 6. Línea base contra LoRA, con la salida directa de cada modelo.](figuras/nb/c34_0_sin_titulo.png){width=100%}
+![Figura 8. Línea base contra LoRA, con la salida directa de cada modelo.](figuras/nb/c34_0_sin_titulo.png){width=100%}
 
 Por lo reducido de las muestras, los intervalos de confianza de Wilson al 95 % de la métrica «fiel» son amplios: de 92 % a 99 % en la prueba A y de 63 % a 91 % en la B. **Auditoría de la métrica.** Se comparó cada aviso con las redacciones correctas exactas: los 104 avisos del adaptador marcados como fieles son idénticos a una redacción correcta, y ninguno idéntico quedó marcado como fallo. En la línea base, ningún aviso es idéntico; el 6-7 % corresponde a imágenes BAJO sin personas que pasan porque la métrica compara cifras y gravedad, así que ese porcentaje está inflado.
 
@@ -335,7 +366,7 @@ Por lo reducido de las muestras, los intervalos de confianza de Wilson al 95 % d
 
 ## Sistema completo
 
-Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casco, 30 sin casco y 56 (29 %) cuyo casco no pudo verificarse; 62 con chaleco, 80 sin chaleco y 53 (28 %) sin verificar. La Tabla 10 compara el nivel de riesgo asignado por el sistema con el que dan las mismas reglas sobre las etiquetas reales. El nivel coincide en 73 de las 82 imágenes (89 %) y ninguna imagen marcada como BAJO contradice sus etiquetas. Con una sola imagen a la vez, el sistema completo tarda 2.5 s en promedio. La Figura 7 muestra un ejemplo por nivel.
+Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casco, 30 sin casco y 56 (29 %) cuyo casco no pudo verificarse; 62 con chaleco, 80 sin chaleco y 53 (28 %) sin verificar. La Tabla 12 compara el nivel de riesgo asignado por el sistema con el que dan las mismas reglas sobre las etiquetas reales. El nivel coincide en 73 de las 82 imágenes (89 %) y ninguna imagen marcada como BAJO contradice sus etiquetas. Con una sola imagen a la vez, el sistema completo tarda 2.5 s en promedio. La Figura 9 muestra un ejemplo por nivel.
 
 | Etiquetas (filas) / Sistema (columnas) | BAJO | REVISAR | MEDIO | ALTO |
 |---|---:|---:|---:|---:|
@@ -344,19 +375,19 @@ Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casc
 | MEDIO | 0 | 1 | 33 | 1 |
 | ALTO | 0 | 1 | 1 | 2 |
 
-: Tabla 10. Nivel de riesgo según las etiquetas y según el sistema en las 82 imágenes de prueba.
+: Tabla 12. Nivel de riesgo según las etiquetas y según el sistema en las 82 imágenes de prueba.
 
-![Figura 7. Detecciones del sistema completo sobre una imagen de prueba por nivel de riesgo (de izquierda a derecha: ALTO, MEDIO, REVISAR y BAJO).](figuras/nb/c43_0_sin_titulo.png){width=100%}
+![Figura 9. Detecciones del sistema completo sobre una imagen de prueba por nivel de riesgo (de izquierda a derecha: ALTO, MEDIO, REVISAR y BAJO).](figuras/nb/c43_0_sin_titulo.png){width=100%}
 
 ## Análisis de errores
 
-**Personas sin casco que no se detectan.** NO-Hardhat es la clase crítica con peor desempeño: su recall de 0.610 significa que no se detectan cerca de 4 de cada 10 personas sin casco, y apenas cambia frente a 0.594 en el Avance 1 y 0.634 en el control de 30 épocas. Más épocas no resolvieron el problema. Una causa probable es que la ausencia de un casco no tiene apariencia propia: el modelo debe inferirla de una cabeza descubierta, que en imágenes lejanas ocupa pocos píxeles. Consecuencia directa en el sistema: de las 4 imágenes ALTO según las etiquetas, el sistema marca 2 como ALTO, 1 como MEDIO y 1 como REVISAR (Tabla 10).
+**Personas sin casco que no se detectan.** NO-Hardhat es la clase crítica con peor desempeño: su recall de 0.610 significa que no se detectan cerca de 4 de cada 10 personas sin casco, y apenas cambia frente a 0.594 en el Avance 1 y 0.634 en el control de 30 épocas. Más épocas no resolvieron el problema. Una causa probable es que la ausencia de un casco no tiene apariencia propia: el modelo debe inferirla de una cabeza descubierta, que en imágenes lejanas ocupa pocos píxeles. Consecuencia directa en el sistema: de las 4 imágenes ALTO según las etiquetas, el sistema marca 2 como ALTO, 1 como MEDIO y 1 como REVISAR (Tabla 12).
 
-**Duplicados y falsos positivos.** El sistema cuenta más personas (191) y vehículos (50) que las cajas anotadas en prueba (174 y 41). En la imagen REVISAR de la Figura 7, dos cajas NO-Mask sobre una sola cara producen «3 sin cubrebocas» con 2 trabajadores, y un vehículo falso puede elevar una imagen de MEDIO a ALTO. Además, 9 de los 82 JSON de prueba tienen más cascos o chalecos que personas.
+**Duplicados y falsos positivos.** El sistema cuenta más personas (191) y vehículos (50) que las cajas anotadas en prueba (174 y 41). En la imagen REVISAR de la Figura 9, dos cajas NO-Mask sobre una sola cara producen «3 sin cubrebocas» con 2 trabajadores, y un vehículo falso puede elevar una imagen de MEDIO a ALTO. Además, 9 de los 82 JSON de prueba tienen más cascos o chalecos que personas.
 
-**Infracciones que pasan como «revisar».** En la imagen REVISAR de la Figura 7, las etiquetas indican 2 personas sin chaleco que el detector no marcó. La regla de verificación evita que el aviso diga «no se prevé multa» y pide revisión humana, pero tampoco reporta la infracción.
+**Infracciones que pasan como «revisar».** En la imagen REVISAR de la Figura 9, las etiquetas indican 2 personas sin chaleco que el detector no marcó. La regla de verificación evita que el aviso diga «no se prevé multa» y pide revisión humana, pero tampoco reporta la infracción.
 
-**Errores del adaptador.** LoRA produjo 8 avisos no fieles de 112 (Tabla 11). Los más graves son los del primer grupo: el aviso niega que haya riesgos en casos MEDIO y ALTO. En esta corrida la gravedad siempre fue correcta, pero un adaptador de una corrida anterior dijo «no se prevé multa» en dos casos ALTO de este mismo tipo; por eso el aviso nunca debe entregarse sin validar. La línea base falla de otra forma: confunde «con casco» con «sin casco» («14 riesgos: 14 sin casco» con 14 trabajadores protegidos), dice «con maquinaria o vehículos» aunque no los haya y asigna una gravedad «baja» que no existe en las reglas.
+**Errores del adaptador.** LoRA produjo 8 avisos no fieles de 112 (Tabla 13). Los más graves son los del primer grupo: el aviso niega que haya riesgos en casos MEDIO y ALTO. En esta corrida la gravedad siempre fue correcta, pero un adaptador de una corrida anterior dijo «no se prevé multa» en dos casos ALTO de este mismo tipo; por eso el aviso nunca debe entregarse sin validar. La línea base falla de otra forma: confunde «con casco» con «sin casco» («14 riesgos: 14 sin casco» con 14 trabajadores protegidos), dice «con maquinaria o vehículos» aunque no los haya y asigna una gravedad «baja» que no existe en las reglas.
 
 <div class="tabla-ancha">
 
@@ -365,7 +396,7 @@ Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casc
 | Sin personas detectadas, pero con riesgos | 6 de 6 casos de este tipo (5 en B, 1 en A) | `sin_casco: 2`, ALTO → «No se detectaron trabajadores ni riesgos. Es posible una multa de gravedad alta.» | Solo 8 de 800 pares de entrenamiento tienen esta forma: el modelo aprendió el atajo «0 personas = sin riesgos» |
 | Suma equivocada | 2 (1 en B, 1 en A) | 8 sin casco y 13 sin chaleco → «25 riesgos», en lugar de 21 | El modelo no calcula la suma: la aproxima a partir de los patrones que vio |
 
-: Tabla 11. Errores del adaptador LoRA en las pruebas A y B.
+: Tabla 13. Errores del adaptador LoRA en las pruebas A y B.
 
 </div>
 
@@ -373,7 +404,7 @@ Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casc
 
 **Qué significan los resultados.** El detector es preciso (0.90 de precisión global y al menos 0.85 en cada clase), así que sus alertas casi siempre son reales; su debilidad es lo que no encuentra, sobre todo personas sin casco. Por eso el sistema no puede usarse como prueba de cumplimiento: un aviso BAJO significa que no se encontró ninguna infracción, no que no la haya. Las reglas compensan parte de esa debilidad con el nivel REVISAR, que evita la falsa seguridad cuando el EPP no se pudo verificar. El modelo de lenguaje muestra que el ajuste con LoRA enseña a un modelo pequeño un comportamiento que no logra solo con instrucciones (de 0-7 % a 98 % de avisos fieles), pero también que generaliza peor fuera de su distribución (80 % en casos difíciles), y que el validador es indispensable.
 
-«OPT:discusion»
+**Qué aportó Optuna.** La búsqueda no mejoró el detector: el elegido empata con el del Avance 2 en prueba. Su aporte fue otro: mostró que el detector del Avance 2 ya estaba en su techo con estos datos y que continuar el ajuste es delicado. Sin el control, la conclusión habría sido engañosa: comparado con el control, Optuna «mejora» el mAP@0.5:0.95 de 0.510 a 0.525, pero esa mejora solo recupera lo que el control perdió. La lección práctica es que, para reajustar un modelo que ya convergió, la tasa de aprendizaje debe ser un orden de magnitud menor y el aumento de datos más suave que al entrenarlo desde COCO. Que ni 70 épocas más (del Avance 1 al 2) ni la búsqueda muevan el recall de NO-Hardhat más allá de 0.61-0.63 refuerza que el límite está en los datos.
 
 **Comparación con la literatura.** El mAP@0.5 del detector (0.820) está en el rango de los trabajos revisados: por encima del 72.3 % de Nath et al. (2020) y del 83.89 % de Wu et al. (2019) en un caso, y por debajo del 86.55 % de Wang et al. (2021) y el 89.84 % de Ferdous y Ahsan (2022). La comparación es solo orientativa: cada trabajo usa sus propios datos, clases y criterios. En particular, este proyecto detecta diez clases, incluidas tres ausencias de EPP, que son más difíciles que detectar el EPP presente: en la Tabla 8, Hardhat alcanza 0.943 de mAP@0.5 y NO-Hardhat solo 0.613. Fang et al. (2018) reportan precisión y recall cercanos a 95 % para trabajadores sin casco, muy por encima del 0.61 de recall de este trabajo, pero con más de 100,000 cuadros de entrenamiento de cámaras fijas, contra 2,317 cajas NO-Hardhat aquí. Esa diferencia sugiere que el cuello de botella de esta clase son los datos, no la arquitectura.
 
@@ -393,7 +424,7 @@ Sobre las 82 imágenes de prueba, el sistema detectó 191 personas: 110 con casc
 
 # Conclusiones y trabajo futuro
 
-Se desarrolló un sistema completo que, a partir de una fotografía de una obra, detecta el EPP y su ausencia, asigna un nivel de riesgo con reglas explícitas y entrega al supervisor un aviso en español verificado. El detector YOLOv8s alcanzó un mAP@0.5 de 0.820 y una precisión de 0.90 en prueba, comparable con la literatura; el adaptador LoRA llevó la fidelidad de los avisos de 0-7 % a 98 % en datos reales, y el validador garantiza que ningún aviso incorrecto llegue al supervisor. «OPT:conclusion» La principal limitación sigue siendo el recall de la clase sin casco (0.61), que ni más épocas ni la búsqueda de hiperparámetros resolvieron, y que define el uso adecuado del sistema: una herramienta para priorizar la revisión humana, no para sustituirla.
+Se desarrolló un sistema completo que, a partir de una fotografía de una obra, detecta el EPP y su ausencia, asigna un nivel de riesgo con reglas explícitas y entrega al supervisor un aviso en español verificado. El detector YOLOv8s alcanzó un mAP@0.5 de 0.820 y una precisión de 0.90 en prueba, comparable con la literatura; el adaptador LoRA llevó la fidelidad de los avisos de 0-7 % a 98 % en datos reales, y el validador garantiza que ningún aviso incorrecto llegue al supervisor. La búsqueda con Optuna (10 intentos, 2.8 h) empató con el detector del Avance 2 en prueba (mAP@0.5:0.95 de 0.5245 contra 0.5242), mientras que el control que solo agregaba épocas empeoró a 0.510: el detector ya estaba en su techo con estos datos. La principal limitación sigue siendo el recall de la clase sin casco (0.61), que ni más épocas ni la búsqueda de hiperparámetros resolvieron, y que define el uso adecuado del sistema: una herramienta para priorizar la revisión humana, no para sustituirla.
 
 **Trabajo futuro.**
 
@@ -449,4 +480,4 @@ Zavala, D. (2026, 21 de enero). La construcción es uno de los trabajos más pel
 
 # Anexo A · Infografía {.unnumbered .anexo}
 
-«INFOGRAFIA»
+![Infografía del proyecto para un público no técnico.](figuras/infografia.png){width=82%}

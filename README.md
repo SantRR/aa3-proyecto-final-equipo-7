@@ -22,7 +22,7 @@ El aviso es una alerta para revisión humana, **no un dictamen**.
 | Módulo | Resultado |
 |---|---|
 | Detector YOLOv8s (Avance 2, 100 épocas) | mAP@0.5 = 0.820 · mAP@0.5:0.95 = 0.524 · precisión 0.903 · recall 0.754 |
-| Detector ajustado con Optuna (Tercer Parcial) | «OPT:readme» |
+| Detector ajustado con Optuna (Tercer Parcial) | Empate: mAP@0.5 = 0.819 · mAP@0.5:0.95 = 0.5245 · precisión 0.907 · recall 0.767 (NO-Hardhat 0.634). El control con 10 épocas más y los hiperparámetros originales empeora a 0.510 |
 | Avisos fieles al JSON (LoRA, salida directa) | 98 % en los 82 JSON reales · 80 % en 30 casos difíciles (solo *prompt*: 0-7 %) |
 | Sistema completo | nivel de riesgo igual al de las etiquetas en 73 de 82 imágenes · 2.5 s por imagen en GTX 1660 SUPER |
 
