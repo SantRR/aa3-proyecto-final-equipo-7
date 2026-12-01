@@ -77,6 +77,8 @@ python demo/demo_epp.py
 
 Abre `http://localhost:7860`, elija una de las cinco imágenes de ejemplo o suba una foto, y pulse **Analizar**. Usa `modelos/detector_optuna.pt` si existe (o el detector que indique la variable de entorno `DETECTOR`) y el adaptador LoRA. Muestra las detecciones, el JSON, el aviso y si el aviso salió de LoRA o de la plantilla. La primera vez descarga Qwen2.5-0.5B-Instruct (≈ 1 GB). Detalles de la exposición en [`demo/LEEME.md`](demo/LEEME.md).
 
+**Probado en otra máquina.** Edgar corrió la cadena completa con las 5 imágenes de ejemplo en una RTX 4070 SUPER ([`resultados/reproduccion_rtx4070.md`](resultados/reproduccion_rtx4070.md)). Con el detector del Avance 2, las 5 dan lo que dice `demo/LEEME.md`. Con el de Optuna, que es el que se carga por defecto, la imagen 4 (andamio) da REVISAR en lugar de BAJO; para mostrar BAJO en la exposición, corra la demo con `DETECTOR=modelos/detector_avance2.pt`. Tarda de 0.7 a 3 s por imagen, casi igual que en la GTX 1660 SUPER, porque lo que más tarda es generar el aviso.
+
 ## Limitaciones
 
 - El recall de la clase **NO-Hardhat** es de 0.61: cerca de 4 de cada 10 personas sin casco no se detectan. Un aviso BAJO no garantiza que no haya infracciones.
