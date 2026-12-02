@@ -14,6 +14,8 @@ python demo/demo_epp.py
 
 Cuando imprima `Listo ... Abrir http://localhost:7860`, abra esa dirección en el navegador. La primera vez descarga Qwen2.5-0.5B-Instruct (≈ 1 GB) de Hugging Face. Con GPU tarda unos 30 s en cargar y de 1.3 a 3 s por imagen; también corre en CPU (`CUDA_VISIBLE_DEVICES=-1`), más lento.
 
+Para abrirla desde otra computadora u otra red (por ejemplo, la laptop en el salón mientras la demo corre en la PC con GPU), arránquela con `COMPARTIR=1` (en PowerShell: `$env:COMPARTIR='1'; python demo/demo_epp.py`). Gradio imprime un enlace público `https://….gradio.live` que funciona mientras el proceso siga abierto (hasta 72 h). Cualquiera con el enlace puede usar la demo: no lo publique y cierre el proceso al terminar.
+
 Detector usado: `modelos/detector_optuna.pt` si existe; si no, `modelos/detector_avance2.pt`. Para forzar otro: `DETECTOR=modelos/detector_avance2.pt python demo/demo_epp.py`.
 
 ## Durante la exposición

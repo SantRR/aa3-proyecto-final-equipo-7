@@ -78,4 +78,5 @@ if __name__ == "__main__":
         _, s, aviso, origen = g["analizar"](prueba[0])
         print(f"Prueba inicial: {s['nivel_riesgo']} | {origen} | {aviso}")
     print(f"Listo en {time.time() - t0:.0f} s. Abrir http://localhost:{PUERTO}")
-    interfaz(g).launch(server_name="127.0.0.1", server_port=PUERTO, inbrowser=False, quiet=True)
+    interfaz(g).launch(server_name="127.0.0.1", server_port=PUERTO, inbrowser=False, quiet=False,
+                       share=os.environ.get("COMPARTIR") == "1")  # link público de Gradio (72 h) para abrirla desde otra red
